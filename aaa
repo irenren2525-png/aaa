@@ -1,0 +1,54 @@
+local Window = Rayfield:CreateWindow({
+   Name = "Blox Fruits Range 200x",
+   LoadingTitle = "Loading...",
+   LoadingSubtitle = "by Grok",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "BFRange200x",
+      FileName = "BFConfig"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "noinv",
+      RememberJoins = true
+   },
+   KeySystem = false
+})
+
+local MainTab = Window:CreateTab("Main", 4483362458)
+
+local Toggle = MainTab:CreateToggle({
+   Name = "200x 技範囲 (セーフゾーン外敵引き寄せ)",
+   CurrentValue = false,
+   Flag = "Range200x",
+   Callback = function(Value)
+      _G.Range200x = Value
+   end,
+})
+
+-- メイン機能
+spawn(function()
+   while true do
+      wait(0.1)
+      if _G.Range200x then
+         local player = game.Players.LocalPlayer
+         if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local safeZone = player.Data:FindFirstChild("SafeZone")
+            local inSafeZone = safeZone and safeZone.Value
+            if not inSafeZone then
+               for _, enemy in pairs(workspace.Enemies:GetChildren()) do
+                  if enemy:FindFirstChild("Humanoid") and enemy.Humanoid.Health > 0 and enemy:FindFirstChild("HumanoidRootPart") then
+                     -- 敵をプレイヤーに向かって200倍速で引き寄せ (範囲200倍効果)
+                     local direction = (player.Character.HumanoidRootPart.Position - enemy.HumanoidRootPart.Position).Unit
+                     enemy.HumanoidRootPart.Velocity = direction * 200 -- 速度200で調整
+                     -- 任意: より強くするために AssemblyLinearVelocity も
+                     pcall(function()
+                        enemy.HumanoidRootPart.AssemblyLinearVelocity = direction * 200
+                     end)
+                  end
+               end
+            end
+         end
+      end
+   end
+end)
